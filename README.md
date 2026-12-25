@@ -1,95 +1,160 @@
-# VelocityX 4.1 • World Tour
+<div align="center">
 
-## Connect your MongoDB Atlas database
+# VelocityX 4.1 · World Tour
 
-Use Node.js 24. Open the extracted folder containing package.json and server in VS Code. Copy .env.example to .env at this level. Set MONGO_URI to your MongoDB driver connection string. Use a database user that can read and write the velocityx database and allow your current IP in Atlas. Keep MONGO_DB=velocityx or change it to your dedicated database name. Never put the URI in client code, a VITE_ variable, chat or Git. The .env file is ignored.
+**3D arcade racing in the browser for up to eight drivers**
 
-Run these commands from the project root in PowerShell.
+[Quick start](#quick-start) · [Game modes](#game-modes) · [Controls](#controls) · [Multiplayer architecture](#multiplayer-architecture) · [Deployment](#deployment)
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-npm.cmd start
+</div>
+
+Race through Neon Harbor at midnight, chase your best lap in the mountains or host a three-round tournament with friends. VelocityX builds its roads and vehicles in Three.js and runs every race on a Node.js server. Drivers share the same race state even when their browsers render at different frame rates.
+
+| 4 circuits | 5 cars | 8 modes | 6 career events |
+| :---: | :---: | :---: | :---: |
+| 24.445 km of road | 3 starters and 2 unlocks | Solo and multiplayer | From first finish to night race champion |
+
+## Quick start
+
+Use **Node.js 24**, npm and a browser with WebGL 2 and hardware acceleration. Run the commands from the repository root so npm installs both workspaces.
+
+```sh
+git clone --branch velocityx-4-1 https://github.com/sahas123774/multiplayer_racing_game.git
+cd multiplayer_racing_game
+npm ci
+npm run build
+npm start
 ```
 
-Look for MongoDB on the ready line. Open http://127.0.0.1:3000 and register a driver. After signing in, buy an upgrade, stop the server and sign in again after restarting it. The vx_drivers collection stores salted password hashes, garage and career progression, XP, the five latest results and best one-lap times. Rooms are in memory. Ghosts and display preferences stay in your browser. Existing SQLite accounts remain separate. Only one active connection per account is supported.
+Open [localhost:3000](http://localhost:3000). For a first drive, choose **Time trial**, select **Sierra Pass** and press **Start race**. Local play works with SQLite when no `.env` file or MongoDB URI is present.
 
-## Play on Windows
+**Try multiplayer on one laptop**
 
-Double-click Play-VelocityX.cmd. When .env is present the launcher runs the source server and installs dependencies on first use. Without .env or MONGO_URI the downloaded build can run offline with SQLite. An invalid MongoDB connection stops startup. Ctrl+C stops the server. Use npm.cmd run build after changing client code.
+1. Open the game in two tabs and choose different driver names.
+2. In the first tab, select **Private room → Create room** and copy the six-character code.
+3. In the second tab, select **Private room**, enter the code and click **Join room**.
+4. Return to the host tab and click **Start race**.
 
-## First drive
+For remote play, share the deployed game URL and room code. A localhost link points each player to their own computer.
 
-- Start with Police chase at Neon Harbor. Watch for the helicopter and its moving searchlight. It is a visual cue. The two road patrols determine capture.
-- Select **Career** and open the event card to see all six goals. The tour includes an alpine run, desert podium, wet time challenge, police escape, top-two race and a final win. Completing events 2 and 6 unlocks Cyclone S and Zenith LM. The three original cars remain available.
-- Open **Tune** to spend credits. The starting balance is 100. A first-place finish earns 120 credits, another finish earns 65, and each first career clearance adds 200. Engine, Launch, Grip and Nitro upgrades have three levels each. They apply to the whole garage in career, solo, chase and free roam. Time trials and multiplayer use stock specifications. Guests lose upgrades and credits on disconnect.
-- **Free roam** opens Sunset Keys. Turn at intersections or practise drifts in the central plaza. Use the mini-map to find 12 floating rings for 250 credits once per completed drive. There is no lap timer. R resets to the plaza and keeps collected rings. Exit with the X button. This is a single-player district with fixed building lots and an outer boundary.
-- **Time trial** saves the fastest run on this browser for each profile, car, track, lap count and weather combination. Repeat the setup to race a translucent ghost. Green means ahead and red means behind. Browser storage must be available. Ghosts have no collisions.
-- **Tournament** creates a private cup for 2–8 players. Invite friends with the room code, then the host starts each round. The three one-lap races rotate from the selected circuit. Places score 15, 12, 10, 8, 6, 4, 2 and 1 points. A non-finish scores zero. Ties favour more finishes, then lower total time. The room must stay connected between rounds.
-- The weather button cycles Dynamic, Rain and Clear. Rain affects braking and handling. Career events choose weather automatically. Use **Lite** if you see low frame rates. The helicopter and patrol cars include flashing lights.
-- P pauses single-player driving, F toggles fullscreen from the home screen only, Esc exits fullscreen and C switches cameras. Hold Shift or N for nitro. Steer with WASD or arrows and hold Space or X to drift. The countdown uses a moving camera unless your browser prefers reduced motion.
+## Game modes
 
-## Hosting and editing
+| Mode | What to do |
+| --- | --- |
+| Career | Complete six events. A podium finish in *Dust to glory* unlocks the Cyclone S. Win *Midnight crown* to unlock the Zenith LM. |
+| Solo race | Race four AI drivers over one or three laps. |
+| Time trial | Race a ghost of your best recorded run with the same driver, car, circuit, lap count and weather. |
+| Police chase | Finish a lap before two patrol cars fill your heat meter. Pull away to cool it down. |
+| Free roam | Explore Sunset Keys and collect all 12 rings for 250 credits. |
+| Quick match | Join a waiting driver or open a lobby that starts when a second driver arrives. |
+| Private room | Invite up to seven friends, choose a circuit and start the race as host. |
+| Tournament | Compete across three one-lap rounds. Total race time breaks points ties. |
 
-The Windows launcher binds to the local computer. Two tabs can join a local test room. For friends on other devices, host the full project on a WebSocket-capable Node service or use the source server on your trusted network. Do not share your local loopback URL with remote players.
+### Circuits and garage
 
-The prebuilt client is in client/dist and the bundled server is runtime/velocity.cjs. The normal source workflow below uses server/index.js and rebuilds the web client. Use it for development after editing source files. The prebuilt server will not pick up your source edits automatically.
+| Circuit | Distance | Setting |
+| --- | ---: | --- |
+| Sierra Pass | 5.107 km | Alpine roads at golden hour |
+| Ember Ridge | 5.835 km | Desert highway at high noon |
+| Frostline | 6.523 km | Mountain summit at blue hour |
+| Neon Harbor | 6.980 km | Downtown streets at midnight |
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-npm.cmd test
-npm.cmd start
+Start with the **Vortex GT** for sharp steering, the **Phantom RS** for straight-line speed or the **Apex R** for acceleration. Spend credits on engine, launch, grip and nitro upgrades. Each has three levels. Multiplayer and time trials use stock specifications for the selected car.
+
+Rain changes braking and grip. Drift to recharge nitro, then use it as you straighten out of a bend. Select **Lite** in the garage to reduce GPU load.
+
+## Controls
+
+| Action | Keyboard |
+| --- | --- |
+| Accelerate / brake and reverse | **W / S** or **↑ / ↓** |
+| Steer | **A / D** or **← / →** |
+| Nitro | **Shift** or **N** |
+| Drift | **Space** or **X** |
+| Reset car | **R** |
+| Cycle chase, hood and rear cameras | **C** |
+| Pause or resume single-player | **P** |
+| Toggle fullscreen from the home screen | **F** |
+| Leave fullscreen | **Esc** |
+
+Fullscreen stays active when a race starts. Touch controls are available on mobile. Landscape orientation gives the widest view.
+
+## Multiplayer architecture
+
+```mermaid
+flowchart LR
+    A["React and Three.js"] -->|Driver inputs| B["Socket.IO"]
+    B --> C["Node.js race simulation"]
+    C -->|Race snapshots| B
+    B -->|State updates| A
+    C -->|Profiles and results| D[("MongoDB or local SQLite")]
 ```
 
-For editing, keep npm start running and run npm run dev in a second terminal. Open http://localhost:5173. Restart the server after editing shared physics. Rebuild for port 3000. Run npm test at the project root for the simulation and socket tests.
+**Who decides the result?** The browser sends steering, throttle, brake, drift and nitro inputs. The server advances vehicle physics in fixed 1/60-second steps, resolves collisions and records finish times. It targets 30 state broadcasts per second. The host controls race setup, and another driver inherits the room if the host leaves.
 
-## Neon Harbor and Police Chase
+**How does steering stay responsive?** The browser uses the shared physics code to predict the local car's movement between updates. It estimates opponents' motion and blends small corrections. Prediction stops at 150 ms, and confirmed collisions take effect immediately. The multiplayer HUD shows round-trip latency.
 
-The garage opens on Neon Harbor, a 6.98 km downtown street circuit. Select Solo race, Time trial, Quick match or Private room for normal racing on this track. The circuit arrows also let you select any of the original three courses.
+**How are the roads built?** Each circuit is a closed Catmull–Rom curve sampled at roughly one-metre intervals. The simulation tracks distance along the road and lateral offset. Three.js converts those coordinates into 3D positions for cars and cameras.
 
-Police Chase is a single-player mode on all four tracks. Two patrol cars try to catch you in one lap. The upper-left display shows pursuit level, nearest patrol distance, capture percentage and remaining distance. The patrol speed limit rises at one-third and two-thirds of the lap. If a patrol is closer than 11 metres, the meter fills fastest while you are moving slowly. Open a gap of more than 18 metres to cool it quickly. At 100% you are caught. Cross the line first to escape and earn a recorded finish if signed in. Rematch resets both patrols and the meter.
+| Source | Responsibility |
+| --- | --- |
+| [App.jsx](client/src/App.jsx) | React garage, lobby, controls, race HUD and results |
+| [world.js](client/src/game/world.js) | Three.js scene, vehicles, terrain, cameras and effects |
+| [sim.mjs](client/src/game/sim.mjs) | Shared circuit geometry, physics, collisions and AI |
+| [network.mjs](client/src/game/network.mjs) | Client prediction and smoothing |
+| [server/index.js](server/index.js) | Express hosting, Socket.IO events and race loop |
+| [rooms.js](server/rooms.js) | Room membership, capacity and host transfer |
+| [storage.js](server/storage.js) | MongoDB and SQLite storage adapters |
 
-On High with at least 900 × 510 browser pixels, a live rear camera shows the patrols. Use C to switch views on smaller displays or in Lite. The game includes moving lights, flashing patrol lights and proximity-based siren audio. Use the speaker button to mute.
+## Accounts and saved progress
 
-### Profile backups
+Guests can race immediately. Sign in to keep credits, garage upgrades, career progress, XP and race results across sessions. Passwords are stored as salted scrypt hashes.
 
-Extract this version into a separate folder. To keep local profiles, stop the old server, back up its velocityx.sqlite file and copy it into the new project root before the first launch. This applies only to local SQLite mode. For a custom DB_PATH keep using the same path after taking a backup. Never run both versions against that file at the same time.
+| Storage | Data |
+| --- | --- |
+| MongoDB · `vx_drivers` | Driver accounts, garage, XP, five latest results and personal bests for one-lap leaderboards |
+| Local SQLite · `velocityx.sqlite` | Local accounts, garage and race records when running without MongoDB |
+| Browser storage | Ghost replays, driver name and display preferences |
+| Server memory | Active rooms, race state and guest progress |
 
-## How to race
+### Connect MongoDB Atlas
 
-Click High in the header to switch to Lite for lower GPU load. High adds dynamic shadows, reflections, more detailed trees and trackside fixtures. Quality and sound preferences are saved in the browser. Both presets use the same physics.
+1. Create a database user with read/write access to the `velocityx` database. Allow your development IP in Atlas.
+2. Copy [the environment template](.env.example) to `.env` in the project root. In PowerShell, use `Copy-Item .env.example .env`.
+3. Set `MONGO_URI` to the Node.js connection string from Atlas. Keep `MONGO_DB=velocityx` unless you want a different database.
+4. Restart with `npm start` and check that the ready message includes `MongoDB`.
 
-- Solo race puts you against four AI drivers. Time trial gives you a clear road. Choose one or three laps.
-- Private room lets a host share a six-character code with up to seven other drivers. Try a second browser tab, enter a different driver name, choose Private room and join with the code. The host starts the race.
-- Quick match pairs two waiting drivers. The first driver's track and lap settings apply.
-- Choose a car and colour in the garage. Vortex GT has the most responsive steering, Phantom RS has the highest top speed and Apex R accelerates fastest.
-- Tap A/D or the left/right arrows to steer, W/up to accelerate, S/down to brake and reverse. Ease off before a bend. Hold Space or X and steer above 54 km/h to drift. Drift to refill nitro. Hold Shift or N while moving to boost, release to recharge. C cycles chase, hood and rear views. R resets you to the centre at the current distance. Touch buttons appear on phones. Click the gamepad icon in the race to show clickable buttons on a laptop. Landscape works best.
-- Sound starts enabled. Use the speaker button to mute it. The new engine loop changes pitch and tone with throttle, speed and six simulated gears. Wind, drift, nitro and impacts are mixed separately. The minimap highlights your position in lime. Yellow arrows warn of bends. A race times out after ten minutes per lap. Unfinished drivers have a dash for their time.
-- Sign in before racing to save results. Registered drivers get 100 XP for a win or 40 for another finish. Leaderboards use the best one-lap finish per driver per circuit. Signing in lasts for the current socket connection. Guest races are temporary.
+Keep credentials in the server environment. Never commit `.env` or put the connection string in a `VITE_` variable. Existing SQLite accounts stay in the local file when you switch databases. Back up that file before changing storage.
 
-## New modules
+## Development and tests
 
-- client/src/game/series.mjs and server/index.js handle rewards, garage purchases, weather and cup scoring.
-- client/src/game/district.mjs and roam.js define Sunset Keys physics and rendering.
-- client/src/game/effects.js draws rainfall, the helicopter and its searchlight. ghost.mjs records local replays.
-- server/series.test.mjs checks progression, scoring, free driving and ghost playback. The socket integration test moves cars near the finish inside its test process to check all six event transitions and three cup rounds quickly.
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Run the Express and Socket.IO server on port 3000 by default |
+| `npm run dev` | Start Vite in a second terminal for live frontend edits |
+| `npm run build` | Build the React client into `client/dist` |
+| `npm test` | Run the Node.js test suite |
 
-## Project layout
+Tests cover circuit completion, handling, collisions, multiplayer rooms, host transfer, tournaments, progression, ghost replays and network prediction. The optional MongoDB restart test runs when `VX_TEST_MONGO` points to a disposable local MongoDB instance. It creates and removes its own temporary database.
 
-- client/src/game/sim.mjs contains the closed 3D curves, arc-length sampling, vehicle physics, AI and collisions used by Node and the browser.
-- client/src/game/world.js creates the Three.js road, cars, terrain, cameras, exhaust and drift effects.
-- client/src/App.jsx and index.css handle the garage, lobby, controls, HUD and results. The collision effect comes from the original project. The new engine loop is an original generated sound effect.
-- client/src/game/city.js builds the skyline, neon signs and overpasses. server/chase.js calculates patrol movement, capture and cooldown.
-- server/rooms.js retains the room map and host transfer. server/index.js runs the race at 60 simulated steps per second and sends 30 updates per second. Positions and finish times are calculated on the server.
-- The root package-lock.json covers both npm workspaces. The server imports the shared simulation, so deploy the whole repository from the root.
+## Deployment
 
-## Hosting and limits
+Deploy **one Node.js web service** from the repository root. Express serves the built client and Socket.IO shares the same origin. The server imports the simulation from the client workspace, so the build needs both directories.
 
-Deploy the repository root to one Node 24 web service with WebSockets and HTTPS. Build with npm ci && npm run build and use npm start. Set MONGO_URI as a server secret, MONGO_DB=velocityx and NODE_ENV=production. Allow the host outbound IP addresses in Atlas. Leave VX_DESKTOP and VITE_SERVER_URL unset for the single service. Check /health after launch. Keep one instance because rooms are in memory. Select a region close to your players.
+| Render setting | Value |
+| --- | --- |
+| Branch | `velocityx-4-1` |
+| Root directory | Leave blank |
+| Build command | `npm ci && npm run build` |
+| Start command | `npm start` |
+| Health check | `/health` |
+| Environment | `NODE_VERSION=24`, `NODE_ENV=production`, `MONGO_DB=velocityx` |
+| Server secret | `MONGO_URI` |
 
-Multiplayer uses WebSocket first with polling fallback. The HUD shows round-trip latency in milliseconds. Local steering prediction and remote smoothing are visual only. The server decides collisions, lap times and rewards. For optional database integration tests supply VX_TEST_MONGO only on a disposable local MongoDB server. The test creates and removes a temporary database.
+Allow the service's outbound IP ranges in Atlas. Leave `VX_DESKTOP` and `VITE_SERVER_URL` unset for this setup. After deployment, open `/health` and check for `OK`, then test a private room from two devices.
 
-For separate hosting, set VITE_SERVER_URL to the backend origin at frontend build time and CLIENT_ORIGIN to the exact frontend origin on the backend. Do not reuse the old Phaser server. Never commit passwords or database files.
+**Operational limits.** Keep one server instance because rooms live in process memory. A restart ends active races. A disconnected driver must sign in again and rejoin a lobby. The eight-driver room limit has not been load-tested over the public internet.
 
-This is an arcade build with original procedural meshes. Steering, road grade, traction and wall contact use track coordinates. Suspension, airborne jumps and spectator mode are not implemented. A lost connection removes the driver from the room. The profile system is intended for testing with friends. Before public competition add account recovery, stronger abuse controls and persistent sessions. Performance depends on the GPU. This version has not been load-tested on an eight-player internet connection.
+---
+
+Developed by **[Hanumantu Sahas](https://github.com/sahas123774)** · [Report an issue](https://github.com/sahas123774/multiplayer_racing_game/issues)
