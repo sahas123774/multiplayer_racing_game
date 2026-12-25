@@ -1,0 +1,14 @@
+{
+  "name": "velocityx",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build -w client",
+    "start": "node server/index.js",
+    "dev": "npm run dev -w client",
+    "test": "node --test server/*.test.mjs"
+  }
+}
