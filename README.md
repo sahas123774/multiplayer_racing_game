@@ -4,6 +4,8 @@
 
 **3D arcade racing in the browser for up to eight drivers**
 
+### [▶ Play VelocityX](https://velocityx-racing.onrender.com/)
+
 [Quick start](#quick-start) · [Game modes](#game-modes) · [Controls](#controls) · [Multiplayer architecture](#multiplayer-architecture) · [Deployment](#deployment)
 
 </div>
@@ -35,7 +37,7 @@ Open [localhost:3000](http://localhost:3000). For a first drive, choose **Time t
 3. In the second tab, select **Private room**, enter the code and click **Join room**.
 4. Return to the host tab and click **Start race**.
 
-For remote play, share the deployed game URL and room code. A localhost link points each player to their own computer.
+For remote play, share the [live game](https://velocityx-racing.onrender.com/) and your room code. A localhost link points each player to their own computer.
 
 ## Game modes
 
@@ -145,7 +147,7 @@ Deploy **one Node.js web service** from the repository root. Express serves the 
 | --- | --- |
 | Branch | `velocityx-4-1` |
 | Root directory | Leave blank |
-| Build command | `npm ci && npm run build` |
+| Build command | `npm ci --include=dev && npm run build` |
 | Start command | `npm start` |
 | Health check | `/health` |
 | Environment | `NODE_VERSION=24`, `NODE_ENV=production`, `MONGO_DB=velocityx` |
